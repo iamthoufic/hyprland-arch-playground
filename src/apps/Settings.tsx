@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { Palette, Image, Keyboard, Info, RotateCcw } from 'lucide-react'
-import { useSys, vfs, confPath, resetSandbox, type Win } from '../lib/store'
+import { useEffect, useRef, useState } from 'react'
+import { Palette, Image, Keyboard, Info, RotateCcw, Download, Upload, HardDrive } from 'lucide-react'
+import { useSys, vfs, confPath, resetSandbox, exportBackup, importBackup, savedBytes, flushSave, type Win } from '../lib/store'
 import { setConfValue, setConfVar, WALLPAPERS } from '../lib/hyprconf'
 
 const BORDERS: { name: string; value: string; css: string }[] = [
@@ -124,11 +124,12 @@ export function Settings({ win }: { win: Win }) {
                 <tr><td>Packages</td><td>{Object.keys(installed).length} in the sandbox repo</td></tr>
               </tbody>
             </table>
-            <p className="set-p">Archland is an unofficial practice sandbox that runs entirely in your browser. It isn't affiliated with Arch Linux or Hyprland. Nothing here touches your real computer, and your progress is saved in this browser only.</p>
+            <p className="set-p">Archland is an unofficial practice sandbox that runs entirely in your browser. It isn't affiliated with Arch Linux or Hyprland. Nothing here touches your real computer, and your progress is saved on this device only.</p>
             <label className="set-row">
               <span>Skip the boot animation</span>
               <button className={`switch ${skipBoot ? 'on' : ''}`} onClick={() => useSys.getState().setUi({ skipBoot: !skipBoot })}><i /></button>
             </label>
+            <DataSection />
             <h3>Reset</h3>
             {!confirmReset ? (
               <button className="btn danger" onClick={() => setConfirmReset(true)}><RotateCcw size={14} /> Reset the whole sandbox…</button>
@@ -143,5 +144,47 @@ export function Settings({ win }: { win: Win }) {
         )}
       </div>
     </div>
+  )
+}
+
+function DataSection() {
+  const [bytes, setBytes] = useState(0)
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  const [err, setErr] = useState('')
+  const file = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    flushSave()
+    setBytes(savedBytes())
+    navigator.storage?.persisted?.().then(setPersisted).catch(() => {})
+  }, [])
+  const kb = bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024 / 1024).toFixed(2)} MB`
+  return (
+    <>
+      <h3>Your data</h3>
+      <p className="set-p">
+        <HardDrive size={13} style={{ verticalAlign: '-2px' }} /> Everything you do (files, installed packages, settings, open windows, command history and mission progress) is
+        saved on <b>this device</b> in your browser's local storage. It's never sent to a server. It is using <b>{kb}</b>
+        {persisted === true && ', and your browser has marked it as persistent so it will not be cleared automatically'}
+        {persisted === false && '. Clearing your browser data for this site will erase it, so export a backup if you care about it'}.
+      </p>
+      <div className="set-row" style={{ gap: 8, justifyContent: 'flex-start' }}>
+        <button className="btn" onClick={exportBackup}><Download size={14} /> Export backup</button>
+        <button className="btn" onClick={() => file.current?.click()}><Upload size={14} /> Import backup…</button>
+        <input
+          ref={file}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          onChange={async (e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (!f) return
+            setErr((await importBackup(f)) ?? '')
+          }}
+        />
+      </div>
+      {err && <p className="set-p" style={{ color: 'var(--red)' }}>{err}</p>}
+      <p className="set-p">A backup is a single .json file. Use it to move your sandbox to another browser or computer. Importing one replaces everything here.</p>
+    </>
   )
 }

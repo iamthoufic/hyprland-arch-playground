@@ -61,6 +61,18 @@ type Saved = {
   volume: number
   synced: boolean
   upgraded: boolean
+  muted?: boolean
+  session?: Session
+  savedAt?: number
+}
+
+/** Open windows and workspace layout, restored after a page reload. */
+type Session = {
+  windows: Record<string, Win>
+  focusOrder: string[]
+  trees: Record<number, LNode | null>
+  activeWs: number
+  focused: string | null
 }
 
 function load(): Partial<Saved> {
@@ -74,25 +86,98 @@ function load(): Partial<Saved> {
 const saved = load()
 export const vfs = new VFS(saved.fs ?? buildInitialFs())
 
+function restoreSession(sess: Session | undefined): Session {
+  const empty: Session = { windows: {}, focusOrder: [], trees: {}, activeWs: 1, focused: null }
+  if (!sess || typeof sess !== 'object' || !sess.windows) return empty
+  const windows: Record<string, Win> = {}
+  for (const [id, w] of Object.entries(sess.windows)) {
+    // `kitty -e cmd` windows would re-run their command; reopen them as plain terminals instead
+    const { cmd: _cmd, ...props } = w.props ?? {}
+    windows[id] = { ...w, props }
+    const n = parseInt(id.slice(1), 10)
+    if (n >= nextWin) nextWin = n + 1
+    if (w.pid >= nextPid) nextPid = w.pid + 1
+  }
+  const ok = (id: string | null) => (id && windows[id] ? id : null)
+  return {
+    windows,
+    focusOrder: (sess.focusOrder ?? []).filter((id) => windows[id]),
+    trees: sess.trees ?? {},
+    activeWs: sess.activeWs ?? 1,
+    focused: ok(sess.focused),
+  }
+}
+
 let saveTimer: number | undefined
+let warnedQuota = false
+function snapshot(): Saved {
+  const s = useSys.getState()
+  return {
+    fs: vfs.root, installed: s.installed, services: s.services, events: s.events, missionsDone: s.missionsDone,
+    history: s.history.slice(-500), skipBoot: s.skipBoot, volume: s.volume, muted: s.muted, synced: s.synced,
+    upgraded: s.upgraded, savedAt: Date.now(),
+    session: { windows: s.windows, focusOrder: s.focusOrder, trees: s.trees, activeWs: s.activeWs, focused: s.focused },
+  }
+}
+/** Write everything to this device's localStorage right now. */
+export function flushSave() {
+  clearTimeout(saveTimer)
+  saveTimer = undefined
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()))
+  } catch {
+    if (!warnedQuota) {
+      warnedQuota = true
+      useSys.getState().notify('Storage full', 'Your browser refused to save more data. Delete some big files, or export a backup from Settings.', { urgency: 'critical' })
+    }
+  }
+}
 export function scheduleSave() {
   clearTimeout(saveTimer)
-  saveTimer = window.setTimeout(() => {
-    const s = useSys.getState()
-    const data: Saved = {
-      fs: vfs.root, installed: s.installed, services: s.services, events: s.events, missionsDone: s.missionsDone,
-      history: s.history.slice(-500), skipBoot: s.skipBoot, volume: s.volume, synced: s.synced, upgraded: s.upgraded,
-    }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-    } catch {
-      /* quota */
-    }
-  }, 400)
+  saveTimer = window.setTimeout(flushSave, 400)
 }
 export function resetSandbox() {
+  clearTimeout(saveTimer)
+  resetting = true
   localStorage.removeItem(STORAGE_KEY)
   location.reload()
+}
+let resetting = false
+
+/** Size of the saved data in bytes. */
+export function savedBytes(): number {
+  return new Blob([localStorage.getItem(STORAGE_KEY) ?? '']).size
+}
+/** Download the whole sandbox as a JSON file. */
+export function exportBackup() {
+  flushSave()
+  const blob = new Blob([JSON.stringify({ archland: 1, data: snapshot() })], { type: 'application/json' })
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(blob)
+  a.download = `archland-backup-${new Date().toISOString().slice(0, 10)}.json`
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+}
+/** Replace the sandbox with a backup file. Returns an error message, or null on success (page reloads). */
+export async function importBackup(file: File): Promise<string | null> {
+  let parsed: any
+  try {
+    parsed = JSON.parse(await file.text())
+  } catch {
+    return 'That file is not valid JSON.'
+  }
+  const data = parsed?.data
+  if (parsed?.archland !== 1 || !data?.fs || data.fs.type !== 'dir') return "That file isn't an Archland backup."
+  clearTimeout(saveTimer)
+  resetting = true
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
+  } catch {
+    resetting = false
+    return 'Your browser has no room to store this backup.'
+  }
+  location.reload()
+  return null
 }
 
 function readConf(): string {
@@ -196,6 +281,7 @@ export const useSys = create<State>((set, get) => {
     },
   }
 
+  const session = restoreSession(saved.session)
   return {
     stage: 'boot',
     fsVersion: 0,
@@ -204,12 +290,12 @@ export const useSys = create<State>((set, get) => {
     upgraded: saved.upgraded ?? false,
     services: saved.services ?? structuredClone(DEFAULT_SERVICES),
     config: parseHyprConf(readConf()),
-    windows: {},
-    focusOrder: [],
-    trees: {},
-    activeWs: 1,
-    prevWs: 1,
-    focused: null,
+    windows: session.windows,
+    focusOrder: session.focusOrder,
+    trees: session.trees,
+    activeWs: session.activeWs,
+    prevWs: session.activeWs,
+    focused: session.focused,
     area: { x: 0, y: 40, w: window.innerWidth, h: window.innerHeight - 40 },
     launcherOpen: false,
     cheatOpen: false,
@@ -222,7 +308,7 @@ export const useSys = create<State>((set, get) => {
     history: saved.history ?? [],
     skipBoot: saved.skipBoot ?? false,
     volume: saved.volume ?? 60,
-    muted: false,
+    muted: saved.muted ?? false,
     sudoUntil: 0,
     killedPids: [],
 
@@ -533,6 +619,34 @@ vfs.subscribe(() => {
   useSys.setState({ fsVersion: vfs.version })
   scheduleSave()
 })
+
+// save whenever the session layout or anything persistent changes
+useSys.subscribe((s, p) => {
+  if (
+    s.windows !== p.windows || s.trees !== p.trees || s.activeWs !== p.activeWs || s.focused !== p.focused ||
+    s.focusOrder !== p.focusOrder || s.installed !== p.installed || s.services !== p.services || s.events !== p.events ||
+    s.missionsDone !== p.missionsDone || s.muted !== p.muted || s.volume !== p.volume || s.skipBoot !== p.skipBoot ||
+    s.synced !== p.synced || s.upgraded !== p.upgraded
+  ) scheduleSave()
+})
+
+// never lose the last few hundred ms of work when the tab is closed or hidden
+const flushIfPending = () => {
+  if (saveTimer !== undefined && !resetting) flushSave()
+}
+window.addEventListener('pagehide', flushIfPending)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushIfPending()
+})
+
+// another tab of the sandbox saved: this tab's copy is now out of date
+window.addEventListener('storage', (e) => {
+  if (e.key !== STORAGE_KEY || resetting) return
+  useSys.getState().notify('Opened in another tab', 'Archland was changed in another tab. Reload this tab to pick up those changes, or keep working here to overwrite them.', { urgency: 'critical' })
+})
+
+// ask the browser not to evict our data under storage pressure
+navigator.storage?.persist?.().catch(() => {})
 
 export function confPath() {
   return CONF_PATH
