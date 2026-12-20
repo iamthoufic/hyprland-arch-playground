@@ -8,7 +8,7 @@ import {
   type LNode, type Rect,
 } from './layout'
 
-export type AppId = 'kitty' | 'thunar' | 'mousepad' | 'settings' | 'tutor' | 'firefox' | 'calculator'
+export type AppId = 'kitty' | 'thunar' | 'mousepad' | 'settings' | 'tutor' | 'firefox' | 'calculator' | 'commands'
 export type Stage = 'boot' | 'login' | 'tty' | 'starting' | 'desktop' | 'shutdown' | 'off'
 
 export type Win = {
@@ -37,6 +37,7 @@ export const APP_META: Record<AppId, { name: string; cls: string; pkg: string; i
   thunar: { name: 'Thunar File Manager', cls: 'thunar', pkg: 'thunar', icon: 'folder', desc: 'Browse the file system' },
   mousepad: { name: 'Mousepad', cls: 'org.xfce.mousepad', pkg: 'mousepad', icon: 'file-text', desc: 'Simple text editor' },
   settings: { name: 'Hyprland Settings', cls: 'archland-settings', pkg: 'archland-tools', icon: 'settings', desc: 'Gaps, borders, wallpaper, keybinds' },
+  commands: { name: 'Command Reference', cls: 'archland-commands', pkg: 'archland-tools', icon: 'book-open', desc: 'Every useful command, with examples (F1)' },
   tutor: { name: 'Archland Tutor', cls: 'archland-tutor', pkg: 'archland-tools', icon: 'graduation-cap', desc: 'Guided practice missions' },
   firefox: { name: 'Firefox', cls: 'firefox', pkg: 'firefox', icon: 'globe', desc: 'Web browser' },
   calculator: { name: 'Calculator', cls: 'org.gnome.Calculator', pkg: 'gnome-calculator', icon: 'calculator', desc: 'Perform calculations', float: true, size: [340, 470] },
@@ -62,6 +63,7 @@ type Saved = {
   synced: boolean
   upgraded: boolean
   muted?: boolean
+  holdEsc?: boolean
   session?: Session
   savedAt?: number
 }
@@ -92,7 +94,7 @@ function restoreSession(sess: Session | undefined): Session {
   const windows: Record<string, Win> = {}
   for (const [id, w] of Object.entries(sess.windows)) {
     // `kitty -e cmd` windows would re-run their command; reopen them as plain terminals instead
-    const { cmd: _cmd, ...props } = w.props ?? {}
+    const { cmd: _cmd, prefill: _prefill, ...props } = w.props ?? {}
     windows[id] = { ...w, props }
     const n = parseInt(id.slice(1), 10)
     if (n >= nextWin) nextWin = n + 1
@@ -114,7 +116,7 @@ function snapshot(): Saved {
   const s = useSys.getState()
   return {
     fs: vfs.root, installed: s.installed, services: s.services, events: s.events, missionsDone: s.missionsDone,
-    history: s.history.slice(-500), skipBoot: s.skipBoot, volume: s.volume, muted: s.muted, synced: s.synced,
+    history: s.history.slice(-500), skipBoot: s.skipBoot, volume: s.volume, muted: s.muted, holdEsc: s.holdEsc, synced: s.synced,
     upgraded: s.upgraded, savedAt: Date.now(),
     session: { windows: s.windows, focusOrder: s.focusOrder, trees: s.trees, activeWs: s.activeWs, focused: s.focused },
   }
@@ -225,6 +227,7 @@ type State = {
   skipBoot: boolean
   volume: number
   muted: boolean
+  holdEsc: boolean
   sudoUntil: number
   killedPids: number[]
 
@@ -250,7 +253,7 @@ type State = {
   markEvent: (e: string) => void
   completeMission: (id: string) => void
   pushHistory: (cmd: string) => void
-  setUi: (p: Partial<Pick<State, 'launcherOpen' | 'cheatOpen' | 'powerOpen' | 'locked' | 'waybar' | 'skipBoot' | 'volume' | 'muted'>>) => void
+  setUi: (p: Partial<Pick<State, 'launcherOpen' | 'cheatOpen' | 'powerOpen' | 'locked' | 'waybar' | 'skipBoot' | 'volume' | 'muted' | 'holdEsc'>>) => void
   installPkg: (name: string, version?: string) => void
   removePkg: (name: string) => void
   setServices: (s: Record<string, Service>) => void
@@ -309,6 +312,7 @@ export const useSys = create<State>((set, get) => {
     skipBoot: saved.skipBoot ?? false,
     volume: saved.volume ?? 60,
     muted: saved.muted ?? false,
+    holdEsc: saved.holdEsc ?? false,
     sudoUntil: 0,
     killedPids: [],
 
@@ -324,6 +328,16 @@ export const useSys = create<State>((set, get) => {
       const s = get()
       const meta = APP_META[app]
       if (!s.installed[meta.pkg]) return null
+      // helper apps are single-instance: bring the open one forward instead
+      if (app === 'commands' || app === 'tutor' || app === 'settings') {
+        const existing = Object.values(s.windows).find((w) => w.app === app)
+        if (existing) {
+          if (existing.ws !== s.activeWs) get().switchWs(existing.ws)
+          get().focusWindow(existing.id)
+          get().markEvent('open:' + app)
+          return existing.id
+        }
+      }
       const id = 'w' + nextWin++
       const floatByRule = s.config.floatClasses.some((c) => {
         try { return new RegExp(c).test(meta.cls) } catch { return c === meta.cls }
@@ -625,7 +639,7 @@ useSys.subscribe((s, p) => {
   if (
     s.windows !== p.windows || s.trees !== p.trees || s.activeWs !== p.activeWs || s.focused !== p.focused ||
     s.focusOrder !== p.focusOrder || s.installed !== p.installed || s.services !== p.services || s.events !== p.events ||
-    s.missionsDone !== p.missionsDone || s.muted !== p.muted || s.volume !== p.volume || s.skipBoot !== p.skipBoot ||
+    s.missionsDone !== p.missionsDone || s.muted !== p.muted || s.holdEsc !== p.holdEsc || s.volume !== p.volume || s.skipBoot !== p.skipBoot ||
     s.synced !== p.synced || s.upgraded !== p.upgraded
   ) scheduleSave()
 })

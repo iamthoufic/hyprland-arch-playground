@@ -1,4 +1,4 @@
-import { Terminal, Folder, FileText, Settings, GraduationCap, Globe, Calculator, Activity, Lock, LogOut, Power, RotateCcw, Moon, Keyboard } from 'lucide-react'
+import { Terminal, Folder, FileText, Settings, GraduationCap, Globe, Calculator, Activity, Lock, LogOut, Power, RotateCcw, Moon, Keyboard, BookOpen } from 'lucide-react'
 
 const ICONS: Record<string, { Icon: any; color: string }> = {
   terminal: { Icon: Terminal, color: '#a6e3a1' },
@@ -15,6 +15,7 @@ const ICONS: Record<string, { Icon: any; color: string }> = {
   reboot: { Icon: RotateCcw, color: '#a6e3a1' },
   suspend: { Icon: Moon, color: '#cba6f7' },
   keyboard: { Icon: Keyboard, color: '#89b4fa' },
+  'book-open': { Icon: BookOpen, color: '#89dceb' },
 }
 
 export function AppIcon({ name, size = 20 }: { name: string; size?: number }) {

@@ -9,17 +9,19 @@ import { Settings } from '../apps/Settings'
 import { Tutor } from '../apps/Tutor'
 import { Firefox } from '../apps/Firefox'
 import { Calculator } from '../apps/Calculator'
+import { Commands } from '../apps/Commands'
 
 function AppBody({ win, focused }: { win: Win; focused: boolean }) {
   const close = () => useSys.getState().closeWindow(win.id)
   switch (win.app) {
-    case 'kitty': return <Terminal winId={win.id} mode="kitty" initialCmd={win.props.cmd} initialCwd={win.props.cwd} focused={focused} onExit={close} />
+    case 'kitty': return <Terminal winId={win.id} mode="kitty" initialCmd={win.props.cmd} initialCwd={win.props.cwd} prefill={win.props.prefill} focused={focused} onExit={close} />
     case 'thunar': return <Files win={win} focused={focused} />
     case 'mousepad': return <Mousepad win={win} focused={focused} />
     case 'settings': return <Settings win={win} />
     case 'tutor': return <Tutor win={win} />
     case 'firefox': return <Firefox win={win} focused={focused} />
     case 'calculator': return <Calculator focused={focused} />
+    case 'commands': return <Commands focused={focused} />
   }
 }
 const MemoBody = memo(AppBody, (a, b) => a.win.id === b.win.id && a.focused === b.focused && a.win.props === b.win.props)

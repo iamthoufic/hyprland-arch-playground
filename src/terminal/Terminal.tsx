@@ -13,6 +13,7 @@ type Props = {
   winId?: string
   mode: 'kitty' | 'tty'
   initialCmd?: string
+  prefill?: string
   focused: boolean
   onExit: () => void
   onShell?: (sh: Shell) => void
@@ -43,7 +44,7 @@ export function AnsiLine({ text }: { text: string }) {
   )
 }
 
-export function Terminal({ winId, mode, initialCmd, focused, onExit, onShell, initialCwd }: Props) {
+export function Terminal({ winId, mode, initialCmd, focused, onExit, onShell, initialCwd, prefill }: Props) {
   const lines = useRef<string[]>([])
   const cur = useRef('')
   const [, setTick] = useState(0)
@@ -142,9 +143,23 @@ export function Terminal({ winId, mode, initialCmd, focused, onExit, onShell, in
     charW.current = probe.getBoundingClientRect().width / 10 || 8.4
     probe.remove()
     if (initialCmd) void runLine(initialCmd, true)
+    else if (prefill) setInput(prefill)
     return () => cancelAnimationFrame(raf.current)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // the Command Reference types an example into this terminal (not run: the user presses Enter)
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<{ winId: string; text: string }>).detail
+      if (d.winId !== winId || running) return
+      setInput(d.text)
+      stick.current = true
+      focusInput()
+    }
+    window.addEventListener('archland:prefill', on)
+    return () => window.removeEventListener('archland:prefill', on)
+  })
 
   useEffect(() => {
     if (focused && ta.current && document.activeElement !== ta.current) focusInput()

@@ -70,8 +70,8 @@ export function Boot() {
   const skip = useSys((s) => s.skipBoot)
   useEffect(() => {
     if (skip) { useSys.getState().setStage('login'); return }
-    const t1 = setTimeout(() => setPhase('grub'), 700)
-    const t2 = setTimeout(() => setPhase('log'), 1900)
+    const t1 = setTimeout(() => setPhase('grub'), 1800)
+    const t2 = setTimeout(() => setPhase('log'), 3000)
     return () => { clearTimeout(t1); clearTimeout(t2) }
   }, [skip])
   useEffect(() => {
@@ -89,7 +89,29 @@ export function Boot() {
     return () => window.removeEventListener('keydown', k)
   }, [])
 
-  if (phase === 'bios') return <div className="screen bios"><div className="bios-logo">ARCHLAND</div><div className="bios-sub">Press Esc to skip boot</div></div>
+  if (phase === 'bios') {
+    return (
+      <div className="screen splash">
+        <div className="sp-glow" />
+        <div className="sp-center">
+          <svg className="sp-mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <linearGradient id="spg" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stopColor="#1793d1" />
+                <stop offset="1" stopColor="#89dceb" />
+              </linearGradient>
+            </defs>
+            <path d="M10 52 L32 10 L54 52" fill="none" stroke="url(#spg)" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="32" cy="44" r="4.2" fill="#cba6f7" />
+          </svg>
+          <div className="sp-word">archland</div>
+          <div className="sp-tag">arch linux <span>·</span> hyprland <span>·</span> practice sandbox</div>
+          <div className="sp-bar"><i /></div>
+        </div>
+        <div className="sp-foot"><kbd>Esc</kbd> skip boot</div>
+      </div>
+    )
+  }
   if (phase === 'grub') {
     return (
       <div className="screen grub term-font">
@@ -249,7 +271,7 @@ export function Shutdown() {
 
 export function Off() {
   return (
-    <div className="screen off">
+    <div className="screen poweroff">
       <button className="power-on" onClick={() => useSys.getState().setStage('boot')} title="Power on">
         <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 2v10" /><path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></svg>
       </button>

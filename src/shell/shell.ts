@@ -614,5 +614,6 @@ ${C.bblue}Shell${C.reset}             cmd1 | cmd2   > file   >> file   2>/dev/nu
 ${C.bblue}Keys${C.reset}              Tab complete · ↑/↓ history · Ctrl+C cancel · Ctrl+L clear
                   Ctrl+A/E start/end · Ctrl+U/K cut line · Ctrl+W delete word
 
-Run ${C.bold}man <command>${C.reset} for details, or open the Tutor with ${C.bold}ALT+T${C.reset}.
+Run ${C.bold}tldr <command>${C.reset} for quick examples, ${C.bold}man <command>${C.reset} for the full manual.
+Press ${C.bold}F1${C.reset} for the searchable Command Reference, ${C.bold}ALT+T${C.reset} for guided missions.
 `

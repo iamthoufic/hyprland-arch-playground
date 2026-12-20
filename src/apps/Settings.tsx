@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Palette, Image, Keyboard, Info, RotateCcw, Download, Upload, HardDrive } from 'lucide-react'
 import { useSys, vfs, confPath, resetSandbox, exportBackup, importBackup, savedBytes, flushSave, type Win } from '../lib/store'
 import { setConfValue, setConfVar, WALLPAPERS } from '../lib/hyprconf'
+import { relock } from '../lib/fullscreen'
 
 const BORDERS: { name: string; value: string; css: string }[] = [
   { name: 'Hypr default', value: 'rgba(33ccffee) rgba(00ff99ee) 45deg', css: 'linear-gradient(45deg,#33ccff,#00ff99)' },
@@ -37,6 +38,7 @@ export function Settings({ win }: { win: Win }) {
   void win
   const config = useSys((s) => s.config)
   const skipBoot = useSys((s) => s.skipBoot)
+  const holdEsc = useSys((s) => s.holdEsc)
   const installed = useSys((s) => s.installed)
   const [tab, setTab] = useState<'look' | 'wall' | 'keys' | 'about'>('look')
   const [confirmReset, setConfirmReset] = useState(false)
@@ -128,6 +130,12 @@ export function Settings({ win }: { win: Win }) {
             <label className="set-row">
               <span>Skip the boot animation</span>
               <button className={`switch ${skipBoot ? 'on' : ''}`} onClick={() => useSys.getState().setUi({ skipBoot: !skipBoot })}><i /></button>
+            </label>
+            <h3>Fullscreen</h3>
+            <p className="set-p">Press <kbd>F11</kbd> (or ⛶ in the bar) and every key goes to Arch, including the Windows key, Alt+Tab and Alt+F4. This works in Chrome, Edge and Opera.</p>
+            <label className="set-row">
+              <span>Hold Esc to leave fullscreen (so a quick Esc reaches vim and wofi)</span>
+              <button className={`switch ${holdEsc ? 'on' : ''}`} onClick={() => { useSys.getState().setUi({ holdEsc: !holdEsc }); setTimeout(() => void relock(), 0) }}><i /></button>
             </label>
             <DataSection />
             <h3>Reset</h3>

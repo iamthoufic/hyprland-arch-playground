@@ -84,6 +84,7 @@ bind = $mainMod, F, fullscreen,
 bind = $mainMod, L, exec, hyprlock
 bind = $mainMod, SLASH, exec, archland-cheatsheet
 bind = $mainMod, T, exec, archland-tutor
+bind = $mainMod, H, exec, archland-commands
 bind = $mainMod, S, exec, archland-settings
 
 # Move focus with mainMod + arrow keys

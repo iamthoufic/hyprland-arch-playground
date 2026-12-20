@@ -11,6 +11,8 @@ import { CheatSheet } from './CheatSheet'
 import { LockScreen } from './LockScreen'
 import { PowerMenu } from './PowerMenu'
 import { MissionWatcher } from '../apps/missions'
+import { Welcome } from './Welcome'
+import { keysCaptured, isBrowserShortcut, toggleFullscreen } from '../lib/fullscreen'
 
 export function Desktop() {
   const windows = useSys((s) => s.windows)
@@ -37,15 +39,9 @@ export function Desktop() {
     return () => window.removeEventListener('resize', update)
   }, [waybar])
 
-  // first-run welcome
+  // report config errors on start
   useEffect(() => {
     const s = useSys.getState()
-    if (!s.events['welcomed']) {
-      setTimeout(() => {
-        useSys.getState().notify('Welcome to Archland 👋', `Press ${config.mainMod}+Q for a terminal, ${config.mainMod}+R for apps, ${config.mainMod}+T for guided missions and ${config.mainMod}+/ for all shortcuts.`, { app: 'archland', timeout: 12000 })
-        useSys.getState().markEvent('welcomed')
-      }, 900)
-    }
     if (s.config.errors.length) s.notify('Hyprland config error', s.config.errors.slice(0, 3).join('\n'), { app: 'Hyprland', urgency: 'critical' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -54,8 +50,22 @@ export function Desktop() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = useSys.getState()
+      const captured = keysCaptured()
+      // in fullscreen capture mode, keep browser shortcuts (Ctrl+W, Alt+F4, F5…) out of the way
+      if (captured && isBrowserShortcut(e)) e.preventDefault()
+      if (e.key === 'F11') {
+        e.preventDefault()
+        toggleFullscreen()
+        return
+      }
       if (s.locked) return
-      if (e.key === 'Alt') {
+      if (e.key === 'F1') {
+        e.preventDefault()
+        s.dispatch('exec', 'archland-commands')
+        s.markEvent('keybind')
+        return
+      }
+      if (e.key === 'Alt' || e.key === 'Meta') {
         e.preventDefault() // stop the browser from focusing its menu
         return
       }
@@ -63,7 +73,11 @@ export function Desktop() {
         s.setUi({ cheatOpen: false, powerOpen: false })
         return
       }
-      const b = matchBind(s.config.binds, e)
+      let b = matchBind(s.config.binds, e)
+      // with the keyboard captured, the real Windows key works as the main modifier too
+      if (!b && captured && e.metaKey && !e.altKey && s.config.mainMod === 'ALT') {
+        b = matchBind(s.config.binds, { code: e.code, key: e.key, altKey: true, metaKey: false, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey } as KeyboardEvent)
+      }
       if (!b) return
       e.preventDefault()
       e.stopPropagation()
@@ -86,7 +100,7 @@ export function Desktop() {
       s.dispatch(bind.dispatcher, bind.arg)
     }
     const onKeyUp = (e: KeyboardEvent) => {
-      if (e.key === 'Alt') e.preventDefault()
+      if (e.key === 'Alt' || (e.key === 'Meta' && keysCaptured())) e.preventDefault()
     }
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('keyup', onKeyUp, true)
@@ -133,6 +147,7 @@ export function Desktop() {
       {cheatOpen && <CheatSheet />}
       {powerOpen && <PowerMenu />}
       {locked && <LockScreen />}
+      {!locked && <Welcome />}
     </div>
   )
 }
@@ -149,6 +164,8 @@ function EmptyHint() {
         <span><kbd>{mod}</kbd>+<kbd>E</kbd> files</span>
         <span><kbd>{mod}</kbd>+<kbd>T</kbd> tutor</span>
         <span><kbd>{mod}</kbd>+<kbd>/</kbd> all shortcuts</span>
+        <span><kbd>F1</kbd> command reference</span>
+        <span><kbd>F11</kbd> fullscreen, captures every key</span>
       </div>
     </div>
   )

@@ -56,7 +56,7 @@ export const PACKAGES: Pkg[] = [
   { name: 'btop', repo: 'extra', version: '1.4.0-2', desc: 'A monitor of system resources, bpytop ported to C++', dl: 0.6, size: 1.6, preinstalled: true, bins: ['btop'] },
   { name: 'pipewire', repo: 'extra', version: '1:1.2.7-1', desc: 'Low-latency audio/video router and processor', dl: 1.2, size: 4.9, preinstalled: true },
   { name: 'wireplumber', repo: 'extra', version: '0.5.7-1', desc: 'Session / policy manager implementation for PipeWire', dl: 0.4, size: 1.8, preinstalled: true },
-  { name: 'archland-tools', repo: 'extra', version: '1.0-1', desc: 'Sandbox helpers: Hyprland settings & Archland Tutor', dl: 0.1, size: 0.3, preinstalled: true, essential: true, bins: ['archland-settings', 'archland-tutor', 'archland-cheatsheet'] },
+  { name: 'archland-tools', repo: 'extra', version: '1.0-1', desc: 'Sandbox helpers: Hyprland settings & Archland Tutor', dl: 0.1, size: 0.3, preinstalled: true, essential: true, bins: ['archland-settings', 'archland-tutor', 'archland-cheatsheet', 'archland-commands', 'tldr'] },
   { name: 'yay', repo: 'aur', version: '12.4.2-1', desc: 'Yet another yogurt. Pacman wrapper and AUR helper written in go.', dl: 2.9, size: 8.8, preinstalled: true, bins: ['yay'] },
   // ---- installable extras ----
   { name: 'fastfetch', repo: 'extra', version: '2.31.0-1', desc: 'Like Neofetch, but much faster because written in C', dl: 0.6, size: 2.3, bins: ['fastfetch'] },
