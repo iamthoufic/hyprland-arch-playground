@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Cpu, MemoryStick, Wifi, WifiOff, Volume2, VolumeX, BatteryMedium, Power, Bluetooth, LayoutGrid, HelpCircle, Maximize2, Minimize2 } from 'lucide-react'
+import { Cpu, MemoryStick, Wifi, WifiOff, Volume2, VolumeX, BatteryMedium, Power, Bluetooth, LayoutGrid, HelpCircle, Palette, Maximize2, Minimize2 } from 'lucide-react'
 import { useFullscreen, toggleFullscreen } from '../lib/fullscreen'
 import { useSys } from '../lib/store'
 import { systemStats } from '../lib/processes'
 
-export const BAR_RESERVED = 42
+/** Space each bar style takes from the tiling area. */
+export const BAR_RESERVED = { pills: 42, islands: 44, solid: 34, minimal: 34 }
 
 type Pop = 'vol' | 'net' | 'bat' | 'cal' | null
 
@@ -17,6 +18,8 @@ export function Waybar({ hidden }: { hidden: boolean }) {
   const net = useSys((s) => s.services.NetworkManager?.active)
   const bt = useSys((s) => s.services.bluetooth?.active)
   const mod = useSys((s) => s.config.mainMod)
+  const style = useSys((s) => s.config.bar)
+  const pos = useSys((s) => s.config.barPos)
   const full = useFullscreen()
   const [now, setNow] = useState(new Date())
   const [stats, setStats] = useState(systemStats)
@@ -50,7 +53,7 @@ export function Waybar({ hidden }: { hidden: boolean }) {
   const btop = () => { s.dispatch('exec', 'kitty -e btop'); s.markEvent('waybar-click') }
 
   return (
-    <div ref={bar} className={`waybar ${hidden ? 'bar-hidden' : ''}`}>
+    <div ref={bar} className={`waybar wbs-${style} wbp-${pos} ${hidden ? 'bar-hidden' : ''}`}>
       <div className="wb-left">
         <button className="wb-mod wb-launch" title={`Applications (${mod}+R)`} onClick={() => s.setUi({ launcherOpen: !s.launcherOpen })}>
           <LayoutGrid size={15} />
@@ -64,6 +67,9 @@ export function Waybar({ hidden }: { hidden: boolean }) {
         </div>
         <button className="wb-mod wb-help" title="Command reference (F1)" onClick={() => s.dispatch('exec', 'archland-commands')}>
           <HelpCircle size={14} />
+        </button>
+        <button className="wb-mod wb-rice" title={`Change the look (${mod}+G)`} onClick={() => s.dispatch('exec', 'archland-rices')}>
+          <Palette size={14} />
         </button>
         <button className="wb-mod wb-full" title={full ? 'Leave fullscreen (Esc)' : 'Fullscreen: every key goes to Arch (F11)'} onClick={toggleFullscreen}>
           {full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}

@@ -9,6 +9,7 @@ import { Settings } from '../apps/Settings'
 import { Tutor } from '../apps/Tutor'
 import { Firefox } from '../apps/Firefox'
 import { Calculator } from '../apps/Calculator'
+import { Rices } from '../apps/Rices'
 import { Commands } from '../apps/Commands'
 
 function AppBody({ win, focused }: { win: Win; focused: boolean }) {
@@ -21,6 +22,7 @@ function AppBody({ win, focused }: { win: Win; focused: boolean }) {
     case 'tutor': return <Tutor win={win} />
     case 'firefox': return <Firefox win={win} focused={focused} />
     case 'calculator': return <Calculator focused={focused} />
+    case 'rices': return <Rices />
     case 'commands': return <Commands focused={focused} />
   }
 }

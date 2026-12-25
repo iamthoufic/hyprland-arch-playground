@@ -48,7 +48,7 @@ export function Tutor({ win }: { win: Win }) {
               <div className="tu-chapter">{c}</div>
               {MISSIONS.filter((x) => x.chapter === c).map((x) => (
                 <button key={x.id} className={`tu-item ${x.id === selId ? 'sel' : ''} ${done.includes(x.id) ? 'done' : ''}`} onClick={() => setSelId(x.id)}>
-                  {done.includes(x.id) ? <CheckCircle2 size={15} color="#a6e3a1" /> : <Circle size={15} color="#6c7086" />}
+                  {done.includes(x.id) ? <CheckCircle2 size={15} color="var(--green)" /> : <Circle size={15} color="var(--overlay0)" />}
                   <span>{x.title}</span>
                 </button>
               ))}

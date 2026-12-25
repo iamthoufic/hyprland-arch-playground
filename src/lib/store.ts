@@ -8,7 +8,7 @@ import {
   type LNode, type Rect,
 } from './layout'
 
-export type AppId = 'kitty' | 'thunar' | 'mousepad' | 'settings' | 'tutor' | 'firefox' | 'calculator' | 'commands'
+export type AppId = 'kitty' | 'thunar' | 'mousepad' | 'settings' | 'tutor' | 'firefox' | 'calculator' | 'commands' | 'rices'
 export type Stage = 'boot' | 'login' | 'tty' | 'starting' | 'desktop' | 'shutdown' | 'off'
 
 export type Win = {
@@ -38,6 +38,7 @@ export const APP_META: Record<AppId, { name: string; cls: string; pkg: string; i
   mousepad: { name: 'Mousepad', cls: 'org.xfce.mousepad', pkg: 'mousepad', icon: 'file-text', desc: 'Simple text editor' },
   settings: { name: 'Hyprland Settings', cls: 'archland-settings', pkg: 'archland-tools', icon: 'settings', desc: 'Gaps, borders, wallpaper, keybinds' },
   commands: { name: 'Command Reference', cls: 'archland-commands', pkg: 'archland-tools', icon: 'book-open', desc: 'Every useful command, with examples (F1)' },
+  rices: { name: 'Rice Gallery', cls: 'archland-rices', pkg: 'archland-tools', icon: 'palette', desc: 'Change the whole look: themes, bars, wallpapers' },
   tutor: { name: 'Archland Tutor', cls: 'archland-tutor', pkg: 'archland-tools', icon: 'graduation-cap', desc: 'Guided practice missions' },
   firefox: { name: 'Firefox', cls: 'firefox', pkg: 'firefox', icon: 'globe', desc: 'Web browser' },
   calculator: { name: 'Calculator', cls: 'org.gnome.Calculator', pkg: 'gnome-calculator', icon: 'calculator', desc: 'Perform calculations', float: true, size: [340, 470] },
@@ -329,7 +330,7 @@ export const useSys = create<State>((set, get) => {
       const meta = APP_META[app]
       if (!s.installed[meta.pkg]) return null
       // helper apps are single-instance: bring the open one forward instead
-      if (app === 'commands' || app === 'tutor' || app === 'settings') {
+      if (app === 'commands' || app === 'rices' || app === 'tutor' || app === 'settings') {
         const existing = Object.values(s.windows).find((w) => w.app === app)
         if (existing) {
           if (existing.ws !== s.activeWs) get().switchWs(existing.ws)

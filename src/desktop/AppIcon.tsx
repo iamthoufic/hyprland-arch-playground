@@ -1,21 +1,22 @@
-import { Terminal, Folder, FileText, Settings, GraduationCap, Globe, Calculator, Activity, Lock, LogOut, Power, RotateCcw, Moon, Keyboard, BookOpen } from 'lucide-react'
+import { Terminal, Folder, FileText, Settings, GraduationCap, Globe, Calculator, Activity, Lock, LogOut, Power, RotateCcw, Moon, Keyboard, BookOpen, Palette } from 'lucide-react'
 
 const ICONS: Record<string, { Icon: any; color: string }> = {
-  terminal: { Icon: Terminal, color: '#a6e3a1' },
-  folder: { Icon: Folder, color: '#f9e2af' },
-  'file-text': { Icon: FileText, color: '#89b4fa' },
-  settings: { Icon: Settings, color: '#cba6f7' },
-  'graduation-cap': { Icon: GraduationCap, color: '#f5c2e7' },
-  globe: { Icon: Globe, color: '#fab387' },
-  calculator: { Icon: Calculator, color: '#94e2d5' },
-  activity: { Icon: Activity, color: '#f38ba8' },
-  lock: { Icon: Lock, color: '#89b4fa' },
-  logout: { Icon: LogOut, color: '#f9e2af' },
-  power: { Icon: Power, color: '#f38ba8' },
-  reboot: { Icon: RotateCcw, color: '#a6e3a1' },
-  suspend: { Icon: Moon, color: '#cba6f7' },
-  keyboard: { Icon: Keyboard, color: '#89b4fa' },
-  'book-open': { Icon: BookOpen, color: '#89dceb' },
+  terminal: { Icon: Terminal, color: 'var(--green)' },
+  folder: { Icon: Folder, color: 'var(--yellow)' },
+  'file-text': { Icon: FileText, color: 'var(--blue)' },
+  settings: { Icon: Settings, color: 'var(--mauve)' },
+  'graduation-cap': { Icon: GraduationCap, color: 'var(--pink)' },
+  globe: { Icon: Globe, color: 'var(--peach)' },
+  calculator: { Icon: Calculator, color: 'var(--teal)' },
+  activity: { Icon: Activity, color: 'var(--red)' },
+  lock: { Icon: Lock, color: 'var(--blue)' },
+  logout: { Icon: LogOut, color: 'var(--yellow)' },
+  power: { Icon: Power, color: 'var(--red)' },
+  reboot: { Icon: RotateCcw, color: 'var(--green)' },
+  suspend: { Icon: Moon, color: 'var(--mauve)' },
+  palette: { Icon: Palette, color: 'var(--pink)' },
+  keyboard: { Icon: Keyboard, color: 'var(--blue)' },
+  'book-open': { Icon: BookOpen, color: 'var(--sapphire)' },
 }
 
 export function AppIcon({ name, size = 20 }: { name: string; size?: number }) {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useSys } from '../lib/store'
 import { computeRects, type Rect } from '../lib/layout'
-import { WALLPAPERS } from '../lib/hyprconf'
+import { wallpaperCss } from '../lib/hyprconf'
 import { matchBind, normMods, eventMods } from './keys'
 import { Waybar, BAR_RESERVED } from './Waybar'
 import { WindowFrame } from './WindowFrame'
@@ -31,13 +31,13 @@ export function Desktop() {
   // screen area minus the bar
   useEffect(() => {
     const update = () => {
-      const top = useSys.getState().waybar ? BAR_RESERVED : 0
-      useSys.getState().setArea({ x: 0, y: top, w: window.innerWidth, h: window.innerHeight - top })
+      const bar = useSys.getState().waybar ? BAR_RESERVED[config.bar] : 0
+      useSys.getState().setArea({ x: 0, y: config.barPos === 'top' ? bar : 0, w: window.innerWidth, h: window.innerHeight - bar })
     }
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [waybar])
+  }, [waybar, config.bar, config.barPos])
 
   // report config errors on start
   useEffect(() => {
@@ -77,6 +77,12 @@ export function Desktop() {
       // with the keyboard captured, the real Windows key works as the main modifier too
       if (!b && captured && e.metaKey && !e.altKey && s.config.mainMod === 'ALT') {
         b = matchBind(s.config.binds, { code: e.code, key: e.key, altKey: true, metaKey: false, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey } as KeyboardEvent)
+      }
+      // configs saved before these helpers existed have no bind for them
+      if (!b && !e.shiftKey && !e.ctrlKey && (e.altKey || (captured && e.metaKey)) && s.config.mainMod === 'ALT' && (e.code === 'KeyG' || e.code === 'KeyH')) {
+        e.preventDefault()
+        s.dispatch('exec', e.code === 'KeyG' ? 'archland-rices' : 'archland-commands')
+        return
       }
       if (!b) return
       e.preventDefault()
@@ -121,11 +127,11 @@ export function Desktop() {
 
   const W = window.innerWidth
   const list = Object.values(windows).sort((a, b) => a.createdAt - b.createdAt)
-  const wall = WALLPAPERS[(config.wallpaper - 1) % WALLPAPERS.length]
+  const wall = useMemo(() => wallpaperCss(config.wallpaper, config.theme), [config.wallpaper, config.theme])
   const anyFullscreen = list.some((w) => w.ws === activeWs && w.fullscreen)
 
   return (
-    <div className={`desktop ${config.animations ? 'anim' : 'noanim'}`} style={{ background: wall.css }} onContextMenu={(e) => e.preventDefault()}>
+    <div className={`desktop bar-${config.barPos} ${config.animations ? 'anim' : 'noanim'}`} style={{ background: wall }} onContextMenu={(e) => e.preventDefault()}>
       <MissionWatcher />
       {waybar && <Waybar hidden={anyFullscreen} />}
       {list.map((w) => {
@@ -157,7 +163,7 @@ function EmptyHint() {
   const ws = useSys((s) => s.activeWs)
   return (
     <div className="empty-hint">
-      <div className="eh-ws">workspace {ws}</div>
+      <div className="eh-ws">Workspace {ws} is empty. Open something:</div>
       <div className="eh-keys">
         <span><kbd>{mod}</kbd>+<kbd>Q</kbd> terminal</span>
         <span><kbd>{mod}</kbd>+<kbd>R</kbd> app launcher</span>
@@ -165,7 +171,8 @@ function EmptyHint() {
         <span><kbd>{mod}</kbd>+<kbd>T</kbd> tutor</span>
         <span><kbd>{mod}</kbd>+<kbd>/</kbd> all shortcuts</span>
         <span><kbd>F1</kbd> command reference</span>
-        <span><kbd>F11</kbd> fullscreen, captures every key</span>
+        <span><kbd>{mod}</kbd>+<kbd>G</kbd> change the look</span>
+        <span><kbd>F11</kbd> fullscreen</span>
       </div>
     </div>
   )

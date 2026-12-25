@@ -5,7 +5,7 @@ import type { TuiProps } from './Tui'
 
 const BLOCKS = ' ▁▂▃▄▅▆▇█'
 function gradient(p: number) {
-  return p < 33 ? '#a6e3a1' : p < 66 ? '#f9e2af' : '#f38ba8'
+  return p < 33 ? 'var(--green)' : p < 66 ? 'var(--yellow)' : 'var(--red)'
 }
 
 function Meter({ pct, width = 20 }: { pct: number; width?: number }) {
@@ -13,7 +13,7 @@ function Meter({ pct, width = 20 }: { pct: number; width?: number }) {
   return (
     <span className="meter">
       {Array.from({ length: width }).map((_, i) => (
-        <span key={i} style={{ color: i < filled ? gradient((i / width) * 100) : '#45475a' }}>{i < filled ? '■' : '■'}</span>
+        <span key={i} style={{ color: i < filled ? gradient((i / width) * 100) : 'var(--surface1)' }}>{i < filled ? '■' : '■'}</span>
       ))}
     </span>
   )
@@ -73,7 +73,7 @@ export function Btop({ registerKeys, onExit }: TuiProps) {
         <div className="cpu-inner">
           <div className="graph">
             {hist.map((v, i) => (
-              <i key={i} style={{ height: `${Math.max(2, Math.min(100, v * 2.2))}%`, background: `linear-gradient(to top, #a6e3a1, ${gradient(v * 2.2)})` }} />
+              <i key={i} style={{ height: `${Math.max(2, Math.min(100, v * 2.2))}%`, background: `linear-gradient(to top, var(--green), ${gradient(v * 2.2)})` }} />
             ))}
           </div>
           <div className="cores">
@@ -100,8 +100,8 @@ export function Btop({ registerKeys, onExit }: TuiProps) {
           </div>
           <div className="bbox net">
             <div className="btitle"><span className="bnum">³</span>net <span className="bdim">wlan0</span></div>
-            <div>▼ Download: <span style={{ color: '#a6e3a1' }}>{net.current.down.toFixed(1)} KiB/s</span></div>
-            <div>▲ Upload: <span style={{ color: '#f5c2e7' }}>{net.current.up.toFixed(1)} KiB/s</span></div>
+            <div>▼ Download: <span style={{ color: 'var(--green)' }}>{net.current.down.toFixed(1)} KiB/s</span></div>
+            <div>▲ Upload: <span style={{ color: 'var(--pink)' }}>{net.current.up.toFixed(1)} KiB/s</span></div>
           </div>
         </div>
         <div className="bbox proc">

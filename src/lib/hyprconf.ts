@@ -1,4 +1,5 @@
 // hyprland.conf: default text, parser and value updater.
+import { THEMES, THEMED_WALLPAPERS, BARS, themeById, type BarStyle, type BarPos } from './themes'
 
 export const DEFAULT_HYPR_CONF = `# ~/.config/hypr/hyprland.conf
 # Archland sandbox. Edit this file, save it, then run:  hyprctl reload
@@ -36,7 +37,7 @@ general {
 }
 
 decoration {
-    rounding = 10
+    rounding = 12
     active_opacity = 1.0
     inactive_opacity = 0.92
     blur {
@@ -59,8 +60,13 @@ input {
 }
 
 misc {
-    # hyprpaper-style wallpaper used by this sandbox (1-6)
-    wallpaper = 1
+    # These four are sandbox shortcuts. On a real system the wallpaper comes from
+    # hyprpaper, the bar from waybar, and colours from each app's own config.
+    # Run \`rice list\` to see complete looks.
+    wallpaper = 7
+    theme = catppuccin-mocha
+    bar = pills
+    bar_position = top
 }
 
 ###################
@@ -85,6 +91,7 @@ bind = $mainMod, L, exec, hyprlock
 bind = $mainMod, SLASH, exec, archland-cheatsheet
 bind = $mainMod, T, exec, archland-tutor
 bind = $mainMod, H, exec, archland-commands
+bind = $mainMod, G, exec, archland-rices
 bind = $mainMod, S, exec, archland-settings
 
 # Move focus with mainMod + arrow keys
@@ -158,6 +165,9 @@ export type HyprConfig = {
   animations: boolean
   follow_mouse: boolean
   wallpaper: number
+  theme: string
+  bar: BarStyle
+  barPos: BarPos
   mainMod: string
   vars: Record<string, string>
   binds: Bind[]
@@ -204,7 +214,7 @@ export function parseHyprConf(text: string): HyprConfig {
     activeBorder: 'linear-gradient(45deg, rgba(51,204,255,0.93), rgba(0,255,153,0.93))',
     inactiveBorder: 'rgba(89,89,89,0.67)',
     rounding: 10, active_opacity: 1, inactive_opacity: 0.92, blur: true, animations: true,
-    follow_mouse: true, wallpaper: 1, mainMod: 'ALT', vars: {}, binds: [], mouseMod: ['ALT'], floatClasses: [], errors: [],
+    follow_mouse: true, wallpaper: 1, theme: 'catppuccin-mocha', bar: 'pills', barPos: 'top', mainMod: 'ALT', vars: {}, binds: [], mouseMod: ['ALT'], floatClasses: [], errors: [],
   }
   const stack: string[] = []
   const lines = text.split('\n')
@@ -254,7 +264,10 @@ export function parseHyprConf(text: string): HyprConfig {
       case 'decoration:blur:enabled': cfg.blur = truthy(val); break
       case 'animations:enabled': cfg.animations = truthy(val); break
       case 'input:follow_mouse': cfg.follow_mouse = val.trim() !== '0'; break
-      case 'misc:wallpaper': { const n = num(1, 6); if (n !== null) cfg.wallpaper = n; break }
+      case 'misc:wallpaper': { const n = num(1, WALLPAPERS.length + THEMED_WALLPAPERS.length); if (n !== null) cfg.wallpaper = Math.round(n); break }
+      case 'misc:theme': if (THEMES.some((t) => t.id === val)) cfg.theme = val; else cfg.errors.push(`line ${lineNo}: unknown theme "${val}"`); break
+      case 'misc:bar': if ((BARS as readonly string[]).includes(val)) cfg.bar = val as BarStyle; else cfg.errors.push(`line ${lineNo}: bar must be one of ${BARS.join(', ')}`); break
+      case 'misc:bar_position': if (val === 'top' || val === 'bottom') cfg.barPos = val; else cfg.errors.push(`line ${lineNo}: bar_position must be top or bottom`); break
       case 'bind':
       case 'binde':
       case 'bindm': {
@@ -310,7 +323,25 @@ export function setConfValue(text: string, section: string[], key: string, value
       }
     }
   }
-  return text
+  // the whole section is missing: add it at the end
+  const open = section.map((s, i) => '    '.repeat(i) + s + ' {')
+  const close = section.map((_, i) => '    '.repeat(i) + '}').reverse()
+  return [text.replace(/\n*$/, ''), '', ...open, '    '.repeat(section.length) + `${key} = ${value}`, ...close, ''].join('\n')
+}
+
+/** Read the raw text of `key` inside a section, or null. */
+export function getConfValue(text: string, section: string[], key: string): string | null {
+  const stack: string[] = []
+  for (const raw of text.split('\n')) {
+    const t = raw.replace(/(^|\s)#.*$/, '').trim()
+    if (t.endsWith('{')) stack.push(t.slice(0, -1).trim())
+    else if (t === '}') stack.pop()
+    else if (stack.join(':') === section.join(':')) {
+      const eq = t.indexOf('=')
+      if (eq > 0 && t.slice(0, eq).trim() === key) return t.slice(eq + 1).trim()
+    }
+  }
+  return null
 }
 
 export function setConfVar(text: string, name: string, value: string): string {
@@ -326,3 +357,10 @@ export const WALLPAPERS: { name: string; css: string }[] = [
   { name: 'Forest Mist', css: 'radial-gradient(ellipse at 30% 30%, #2d6a4f 0%, transparent 55%), radial-gradient(ellipse at 80% 70%, #1b4332 0%, transparent 60%), linear-gradient(160deg, #081c15, #0b0f0d)' },
   { name: 'Ember', css: 'radial-gradient(circle at 75% 25%, #fab387 0%, #eba0ac 12%, transparent 40%), radial-gradient(circle at 20% 90%, #f38ba8 0%, transparent 45%), linear-gradient(140deg, #1e1e2e, #2a1b2e)' },
 ]
+
+export const wallpaperNames = () => [...WALLPAPERS, ...THEMED_WALLPAPERS].map((w) => w.name)
+/** CSS background for wallpaper n (from 1), drawn in the given theme's colours. */
+export function wallpaperCss(n: number, theme: string): string {
+  if (n <= WALLPAPERS.length) return (WALLPAPERS[n - 1] ?? WALLPAPERS[0]).css
+  return (THEMED_WALLPAPERS[n - WALLPAPERS.length - 1] ?? THEMED_WALLPAPERS[0]).make(themeById(theme))
+}

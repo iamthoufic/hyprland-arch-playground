@@ -159,6 +159,7 @@ export const REF: RefCategory[] = [
       { name: 'hyprctl dispatch', desc: 'Do anything a keybind can do.', examples: [{ c: 'hyprctl dispatch workspace 3', d: 'Go to workspace 3' }, { c: 'hyprctl dispatch exec firefox', d: 'Launch an app' }] },
       { name: 'hyprctl reload', desc: 'Re-read hyprland.conf after you edit it.', examples: [{ c: 'hyprctl reload', d: 'Apply config changes' }, { c: 'hyprctl keyword general:gaps_out 30', d: 'Change one setting live (until reload)' }] },
       { name: 'hyprctl binds', desc: 'Every keybind from your config.', examples: [{ c: 'hyprctl binds', d: 'List keybinds' }] },
+      { name: 'rice', desc: 'Change the whole look of the desktop. An Archland helper; ALT+G opens the gallery.', examples: [{ c: 'rice list', d: 'Every look' }, { c: 'rice apply nord', d: 'Switch to one' }, { c: 'rice undo', d: 'Go back' }, { c: 'rice export nord', d: 'Print a config for a real machine' }] },
       { name: 'notify-send', desc: 'Show a desktop notification.', examples: [{ c: 'notify-send "Hello" "from the terminal"', d: 'Pop a notification' }] },
       { name: 'hyprlock', desc: 'Lock the screen (password: arch).', examples: [{ c: 'hyprlock', d: 'Lock now' }] },
     ],

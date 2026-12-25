@@ -8,8 +8,8 @@ function Bar({ label, pct, text }: { label: string; pct: number; text: string })
   const f = Math.round((pct / 100) * w)
   return (
     <div className="hbar">
-      <span className="hlabel">{label}</span>[<span style={{ color: '#a6e3a1' }}>{'|'.repeat(Math.min(f, Math.ceil(w * 0.5)))}</span>
-      <span style={{ color: '#f38ba8' }}>{'|'.repeat(Math.max(0, f - Math.ceil(w * 0.5)))}</span>
+      <span className="hlabel">{label}</span>[<span style={{ color: 'var(--green)' }}>{'|'.repeat(Math.min(f, Math.ceil(w * 0.5)))}</span>
+      <span style={{ color: 'var(--red)' }}>{'|'.repeat(Math.max(0, f - Math.ceil(w * 0.5)))}</span>
       {' '.repeat(Math.max(0, w - f))}<span className="hval">{text}</span>]
     </div>
   )

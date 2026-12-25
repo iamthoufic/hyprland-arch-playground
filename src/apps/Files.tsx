@@ -19,11 +19,11 @@ const PLACES = [
 ]
 
 function iconFor(name: string, n: Node) {
-  if (n.type === 'dir') return <Folder size={36} color="#f9e2af" fill="#f9e2af33" strokeWidth={1.5} />
-  if (/\.(png|jpe?g|gif|svg|webp)$/i.test(name)) return <FileImage size={36} color="#f5c2e7" strokeWidth={1.5} />
-  if (/\.(sh|conf|jsonc?|css|js|ts|py)$/i.test(name) || name.startsWith('.')) return <FileCode size={36} color="#94e2d5" strokeWidth={1.5} />
-  if (/\.(txt|md)$/i.test(name)) return <FileText size={36} color="#89b4fa" strokeWidth={1.5} />
-  return <FileIcon size={36} color="#a6adc8" strokeWidth={1.5} />
+  if (n.type === 'dir') return <Folder size={36} color="var(--yellow)" fill="color-mix(in srgb, var(--yellow) 20%, transparent)" strokeWidth={1.5} />
+  if (/\.(png|jpe?g|gif|svg|webp)$/i.test(name)) return <FileImage size={36} color="var(--pink)" strokeWidth={1.5} />
+  if (/\.(sh|conf|jsonc?|css|js|ts|py)$/i.test(name) || name.startsWith('.')) return <FileCode size={36} color="var(--teal)" strokeWidth={1.5} />
+  if (/\.(txt|md)$/i.test(name)) return <FileText size={36} color="var(--blue)" strokeWidth={1.5} />
+  return <FileIcon size={36} color="var(--subtext)" strokeWidth={1.5} />
 }
 
 type Menu = { x: number; y: number; target: string | null } | null
@@ -237,7 +237,7 @@ export function Files({ win, focused }: { win: Win; focused: boolean }) {
                 </>
               ) : (
                 <>
-                  <span className="th-lname">{n.type === 'dir' ? <Folder size={15} color="#f9e2af" /> : <FileText size={15} color="#89b4fa" />} {name}</span>
+                  <span className="th-lname">{n.type === 'dir' ? <Folder size={15} color="var(--yellow)" /> : <FileText size={15} color="var(--blue)" />} {name}</span>
                   <span>{n.type === 'dir' ? `${Object.keys(n.children).length} items` : human(nodeSize(n)) + 'B'}</span>
                   <span className="mono">{modeString(n)}</span>
                   <span>{lsDate(n.mtime)}</span>

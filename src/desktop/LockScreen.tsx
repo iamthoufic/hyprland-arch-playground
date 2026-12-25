@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSys } from '../lib/store'
-import { WALLPAPERS } from '../lib/hyprconf'
+import { wallpaperCss } from '../lib/hyprconf'
 import { PASSWORD } from '../shell/shell'
 
 /** hyprlock */
 export function LockScreen() {
-  const wall = useSys((s) => WALLPAPERS[(s.config.wallpaper - 1) % WALLPAPERS.length])
+  const wall = useSys((s) => wallpaperCss(s.config.wallpaper, s.config.theme))
   const [now, setNow] = useState(new Date())
   const [pw, setPw] = useState('')
   const [state, setState] = useState<'idle' | 'checking' | 'fail'>('idle')
@@ -39,7 +39,7 @@ export function LockScreen() {
   }
 
   return (
-    <div className="lock" style={{ background: wall.css }}>
+    <div className="lock" style={{ background: wall }}>
       <div className="lock-blur" />
       <div className="lock-inner">
         <div className="lock-time">{now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}</div>

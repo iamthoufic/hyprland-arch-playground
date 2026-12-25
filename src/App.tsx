@@ -3,6 +3,7 @@ import { useSys } from './lib/store'
 import { Desktop } from './desktop/Desktop'
 import { Boot, Login, TtySession, Starting, Shutdown, Off } from './screens/Screens'
 import './shell/exec'
+import './lib/rice'
 
 function SmallScreenNotice() {
   const [small, setSmall] = useState(() => window.innerWidth < 760 || window.matchMedia('(pointer: coarse)').matches)

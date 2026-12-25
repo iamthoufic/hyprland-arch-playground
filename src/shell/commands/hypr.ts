@@ -232,6 +232,7 @@ export const hypr: Record<string, Command> = {
   'archland-settings': launch('settings'),
   'archland-tutor': launch('tutor'),
   'archland-commands': launch('commands'),
+  'archland-rices': launch('rices'),
   'archland-cheatsheet': (ctx) => {
     if (!needWayland(ctx)) return 1
     useSys.getState().setUi({ cheatOpen: !useSys.getState().cheatOpen })

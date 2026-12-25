@@ -2,8 +2,8 @@
 
 export type Span = { text: string; fg?: string; bg?: string; bold?: boolean; dim?: boolean; italic?: boolean; underline?: boolean; inverse?: boolean }
 
-const BASE = ['#45475a', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#bac2de']
-const BRIGHT = ['#585b70', '#f38ba8', '#a6e3a1', '#f9e2af', '#89b4fa', '#f5c2e7', '#94e2d5', '#a6adc8']
+const BASE = ['var(--surface1)', 'var(--red)', 'var(--green)', 'var(--yellow)', 'var(--blue)', 'var(--pink)', 'var(--teal)', 'var(--subtext)']
+const BRIGHT = ['var(--surface2)', 'var(--red)', 'var(--green)', 'var(--yellow)', 'var(--blue)', 'var(--pink)', 'var(--teal)', 'var(--subtext)']
 
 export const C = {
   reset: '\x1b[0m', bold: '\x1b[1m', dim: '\x1b[2m', italic: '\x1b[3m', ul: '\x1b[4m', inv: '\x1b[7m',

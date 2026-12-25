@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Palette, Image, Keyboard, Info, RotateCcw, Download, Upload, HardDrive } from 'lucide-react'
 import { useSys, vfs, confPath, resetSandbox, exportBackup, importBackup, savedBytes, flushSave, type Win } from '../lib/store'
-import { setConfValue, setConfVar, WALLPAPERS } from '../lib/hyprconf'
+import { setConfValue, setConfVar } from '../lib/hyprconf'
+import { WallpaperPicker } from './Rices'
 import { relock } from '../lib/fullscreen'
 
 const BORDERS: { name: string; value: string; css: string }[] = [
@@ -53,7 +54,7 @@ export function Settings({ win }: { win: Win }) {
     apply((t) => setConfValue(t, section, key, typeof value === 'boolean' ? (value ? 'true' : 'false') : String(value)))
 
   return (
-    <div className="settings">
+    <div className="cq"><div className="settings">
       <div className="set-side">
         <div className="set-brand">Hyprland Settings</div>
         <button className={tab === 'look' ? 'on' : ''} onClick={() => setTab('look')}><Palette size={16} /> Look &amp; Feel</button>
@@ -65,6 +66,7 @@ export function Settings({ win }: { win: Win }) {
       <div className="set-main">
         {tab === 'look' && (
           <>
+            <button className="set-rice" onClick={() => useSys.getState().openApp('rices')}><Palette size={16} /><span><b>Rice Gallery</b>Change colours, bar and wallpaper in one click</span></button>
             <h3>Gaps &amp; borders</h3>
             <Slider set={set} label="Inner gaps" section={['general']} k="gaps_in" value={config.gaps_in} min={0} max={30} />
             <Slider set={set} label="Outer gaps" section={['general']} k="gaps_out" value={config.gaps_out} min={0} max={60} />
@@ -91,14 +93,7 @@ export function Settings({ win }: { win: Win }) {
         {tab === 'wall' && (
           <>
             <h3>Wallpaper</h3>
-            <div className="walls">
-              {WALLPAPERS.map((w, i) => (
-                <button key={w.name} className={`wall ${config.wallpaper === i + 1 ? 'on' : ''}`} onClick={() => set(['misc'], 'wallpaper', i + 1)}>
-                  <div className="wall-prev" style={{ background: w.css }} />
-                  <span>{w.name}</span>
-                </button>
-              ))}
-            </div>
+            <WallpaperPicker />
           </>
         )}
         {tab === 'keys' && (
@@ -151,7 +146,7 @@ export function Settings({ win }: { win: Win }) {
           </>
         )}
       </div>
-    </div>
+    </div></div>
   )
 }
 

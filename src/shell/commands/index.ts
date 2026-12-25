@@ -5,6 +5,7 @@ import { pacman, yay } from './pacman'
 import { hypr } from './hypr'
 import { fun } from './fun'
 import { tldr } from './tldr'
+import { rice } from './rice'
 
 export const COMMANDS: Record<string, Command> = {
   ...coreutils,
@@ -12,6 +13,7 @@ export const COMMANDS: Record<string, Command> = {
   ...hypr,
   ...fun,
   tldr,
+  rice,
   pacman,
   yay,
 }
