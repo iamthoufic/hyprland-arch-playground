@@ -106,7 +106,8 @@ export class VFS {
   canWrite(path: string, root: boolean) {
     if (root) return true
     const p = normalize(path)
-    if (p === HOME || p.startsWith(HOME + '/') || p === '/tmp' || p.startsWith('/tmp/')) {
+    if (p === '/tmp') return true // root owns it, but it is world-writable (1777)
+    if (p === HOME || p.startsWith(HOME + '/') || p.startsWith('/tmp/')) {
       const n = this.get(p)
       if (n && n.owner === 'root') return false
       return true
