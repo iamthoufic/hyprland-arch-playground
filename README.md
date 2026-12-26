@@ -64,7 +64,7 @@ There are no accounts and no analytics code. Files, settings and progress stay i
 
 ## Run it locally
 
-You need [Node.js](https://nodejs.org) 18 or newer.
+You need [Node.js](https://nodejs.org) 20.19+ or 22.12+.
 
 ```bash
 git clone https://github.com/iamthoufic/hyprland-arch-playground.git
