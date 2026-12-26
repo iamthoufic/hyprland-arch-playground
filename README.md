@@ -101,3 +101,7 @@ This is a simulation for practice, not a virtual machine. It does not run Linux 
 Colour palettes come from [Catppuccin](https://github.com/catppuccin/catppuccin), [Tokyo Night](https://github.com/folke/tokyonight.nvim), [Gruvbox](https://github.com/morhetz/gruvbox), [Nord](https://github.com/nordtheme/nord), [Rosé Pine](https://github.com/rose-pine/rose-pine-theme), [Dracula](https://github.com/dracula/dracula-theme), [Everforest](https://github.com/sainnhe/everforest) and [Kanagawa](https://github.com/rebelot/kanagawa.nvim). Icons are from [Lucide](https://lucide.dev), and fonts are Cascadia Code, JetBrains Mono and Inter.
 
 Archland is an unofficial project. It is not affiliated with or endorsed by Arch Linux or Hyprland. All names and trademarks belong to their owners.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Mohamed Thoufic
